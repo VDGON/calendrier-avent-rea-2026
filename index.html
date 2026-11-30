@@ -334,6 +334,31 @@ body.xtreme .tag{animation:spin 1s linear infinite}
 .q-go{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:var(--ink);color:var(--paper);text-decoration:none;font-size:14px}
 .q-go:hover{background:var(--red);color:var(--paper)}
 
+/* ===== Jeu secret : Dossier Express ===== */
+.gm{position:fixed;inset:0;z-index:30;background:#141414e6;display:flex;align-items:center;justify-content:center;padding:12px}
+.gm[hidden]{display:none}
+.gm-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;max-height:100%;background:var(--paper);border-radius:24px;padding:14px 16px 16px;box-shadow:inset 0 0 0 2px var(--ink),8px 8px 0 var(--red)}
+.gm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;flex-wrap:wrap}
+.gm-title{font-family:Anton,sans-serif;font-size:24px;line-height:1;text-transform:uppercase;color:var(--red)}
+.gm-hud{font:600 13px 'Inter Tight',sans-serif;color:var(--ink)}
+.gm-close{width:36px;height:36px;border:0;border-radius:50%;background:var(--ink);color:var(--paper);font-size:20px;line-height:1;cursor:pointer;margin-left:auto}
+.gm-stage{position:relative}
+.gm canvas{display:block;border-radius:12px;touch-action:none;outline:none}
+.gm-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:#FBF4EAf0;border-radius:12px;font:500 15px/1.45 'Inter Tight',sans-serif;color:var(--ink)}
+.gm-msg[hidden]{display:none}
+.gm-msg h3{margin:0;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(26px,5vw,40px);line-height:1;text-transform:uppercase;color:var(--red)}
+.gm-msg p{margin:0;max-width:440px}
+.gm-keys{font-size:13px;color:var(--red-d);font-weight:600}
+.gm-btn{height:46px;padding:0 24px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font:600 16px 'Inter Tight',sans-serif;cursor:pointer}
+.gm-btn:hover{background:var(--red)}
+.gm-btn:focus-visible,.gm-close:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.gm-flash{position:absolute;left:50%;top:10px;translate:-50% 0;background:var(--green);color:var(--paper);font:600 13px 'Inter Tight',sans-serif;padding:7px 12px;border-radius:999px;pointer-events:none}
+.gm-flash[hidden]{display:none}
+.gm-pad{display:none}
+@media (pointer:coarse){.gm-pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px);gap:6px}
+.gm-pad button{border:0;border-radius:14px;background:var(--ink);color:var(--paper);font-size:20px;touch-action:none}
+.gm-pad button:nth-child(1){grid-column:2;grid-row:1}.gm-pad button:nth-child(2){grid-column:1;grid-row:2}.gm-pad button:nth-child(3){grid-column:2;grid-row:2}.gm-pad button:nth-child(4){grid-column:3;grid-row:2}}
+
 /* ===== Mode mobile (inspiré de la vidéo) ===== */
 .nav{display:contents}
 .modes{order:1}.logo{order:2}.top-right{order:3}
@@ -764,7 +789,8 @@ const OTHER = [
   'Ouvrez les 23 cases : quelqu’un viendra vous féliciter.',
   'Les curieux du code peuvent ouvrir la console du navigateur (F12).',
   'Revenez à l’heure du repas, ou le vendredi après-midi…',
-  'Le 6 décembre, il pourrait pleuvoir des mandarines.'
+  'Le 6 décembre, il pourrait pleuvoir des mandarines.',
+  'Un jeu se cache sur ce site : tapez « JOUER » au clavier, ou touchez 3 fois « Édition 2026 » tout en bas.'
 ];
 let hintEl, turn = 0;
 hunt.onclick = () => {
@@ -1066,6 +1092,247 @@ setTimeout(() => {
     n === 1 ? (first ? 'Un vœu pour l’équipe' : 'Un nouveau vœu pour l’équipe !') : (first ? n + ' vœux pour l’équipe' : n + ' nouveaux vœux pour l’équipe !'),
     actions.children.length ? actions : null);
 }, 1400);
+})();
+
+/* ===== Jeu secret : « Dossier Express » =====
+   Jeu de labyrinthe original : l'ornithorynque traite les dossiers en évitant
+   le Délai, la Paperasse et le Doublon. Une pause café permet de les classer.
+   Ouverture : taper « JOUER » au clavier, ou toucher 3 fois « Édition 2026 » en bas de page. */
+(function(){
+/* --- Labyrinthe (moitié gauche + colonne centrale, la droite est le miroir) --- */
+const LEFT = ['##########','#o.......#','#.###.##.#','#.........','#.###.#.##','#.....#...','#####.###.','#####.#...','#####.#.#G','#####.#.##','#.........','#.###.###.','#o..#.....','#.........','##########'];
+const MID  = ['#','.','.','.','#','.','#','.','G','#','.','#','.','.','#'];
+const MAP = LEFT.map((l, i) => l + MID[i] + [...l].reverse().join(''));
+const W = MAP[0].length, H = MAP.length;
+const START = {x: 10, y: 12}, HOUSE = [{x: 9, y: 8}, {x: 10, y: 8}, {x: 11, y: 8}];
+const DIRS = [{x: 0, y: -1}, {x: -1, y: 0}, {x: 0, y: 1}, {x: 1, y: 0}];
+const CHASERS = [
+  {name: 'le Délai', icon: '⏰', mode: 'chase', delay: 0.5},
+  {name: 'la Paperasse', icon: '📚', mode: 'ahead', delay: 3},
+  {name: 'le Doublon', icon: '🔁', mode: 'wander', delay: 6}
+];
+const BEST_KEY = 'rea-avent-2026-jeu-record';
+const C = {paper: '#FBF4EA', cream: '#F4ECE2', wall: '#1E4A38', red: '#E5401B', ink: '#141414'};
+
+let root, canvas, ctx, tile = 24, raf = 0, last = 0, state = 'intro', level = 1, score = 0, lives = 3, timer = 0, fright = 0;
+let dots, player, chasers, want, msgEl, hudEl, img;
+const best = () => { try { return +localStorage.getItem(BEST_KEY) || 0; } catch (e) { return 0; } };
+const saveBest = s => { try { if (s > best()) localStorage.setItem(BEST_KEY, s); } catch (e) {} };
+const cell = (x, y) => (y < 0 || y >= H || x < 0 || x >= W) ? '#' : MAP[y][x];
+const walkable = (x, y, chaser) => { const c = cell(x, y); return c !== '#' && (chaser || c !== 'G'); };
+
+function resetLevel(full){
+  if (full) { dots = new Map(); MAP.forEach((row, y) => [...row].forEach((c, x) => { if (c === '.' || c === 'o') dots.set(y * W + x, c); })); dots.delete(START.y * W + START.x); }
+  const sp = 4.6 + level * 0.25;
+  player = {x: START.x, y: START.y, dir: {x: 0, y: 0}, speed: sp};
+  want = {x: 0, y: 0};
+  chasers = CHASERS.map((c, i) => ({...c, x: HOUSE[i].x, y: HOUSE[i].y, dir: {x: 0, y: -1}, speed: sp * (0.78 + level * 0.03), wait: c.delay, eaten: false}));
+  fright = 0;
+}
+
+/* --- Déplacement case par case, avec glissement fluide --- */
+function step(e, dt, chaser){
+  let dist = e.speed * dt * (chaser && fright > 0 && !e.eaten ? 0.55 : 1);
+  for (let guard = 0; dist > 1e-6 && guard < 4; guard++) {
+    const cx = Math.round(e.x), cy = Math.round(e.y);
+    if (Math.abs(e.x - cx) < 1e-4 && Math.abs(e.y - cy) < 1e-4) {
+      e.x = cx; e.y = cy;
+      chaser ? decideChaser(e, cx, cy) : decidePlayer(e, cx, cy);
+      if (!e.dir.x && !e.dir.y) return;
+      if (!walkable(cx + e.dir.x, cy + e.dir.y, chaser)) { e.dir = {x: 0, y: 0}; return; }
+    }
+    const tx = e.dir.x > 0 ? Math.floor(e.x) + 1 : e.dir.x < 0 ? Math.ceil(e.x) - 1 : e.x;
+    const ty = e.dir.y > 0 ? Math.floor(e.y) + 1 : e.dir.y < 0 ? Math.ceil(e.y) - 1 : e.y;
+    const rem = Math.abs(tx - e.x) + Math.abs(ty - e.y), d = Math.min(rem, dist);
+    e.x += e.dir.x * d; e.y += e.dir.y * d; dist -= d;
+    if (d < rem) return;
+  }
+}
+function decidePlayer(e, cx, cy){
+  if ((want.x || want.y) && walkable(cx + want.x, cy + want.y, false)) e.dir = {...want};
+  else if (!walkable(cx + e.dir.x, cy + e.dir.y, false)) e.dir = {x: 0, y: 0};
+}
+function decideChaser(e, cx, cy){
+  let opts = DIRS.filter(d => walkable(cx + d.x, cy + d.y, true) && !(d.x === -e.dir.x && d.y === -e.dir.y));
+  if (!opts.length) opts = DIRS.filter(d => walkable(cx + d.x, cy + d.y, true));
+  if (cell(cx, cy) === 'G') { const up = opts.find(d => d.y === -1); if (up) { e.dir = up; return; } }
+  let tx = player.x, ty = player.y;
+  if (e.mode === 'ahead') { tx += player.dir.x * 4; ty += player.dir.y * 4; }
+  const dist = d => (cx + d.x - tx) ** 2 + (cy + d.y - ty) ** 2;
+  let pick;
+  if (fright > 0) pick = opts.reduce((a, b) => dist(b) > dist(a) ? b : a);
+  else if (e.mode === 'wander' ? Math.random() < 0.5 : Math.random() < 0.85) pick = opts.reduce((a, b) => dist(b) < dist(a) ? b : a);
+  else pick = opts[Math.floor(Math.random() * opts.length)];
+  e.dir = {...pick};
+}
+
+/* --- Boucle de jeu --- */
+function update(dt){
+  if (state !== 'play') return;
+  if (fright > 0) fright = Math.max(0, fright - dt);
+  step(player, dt, false);
+  const k = Math.round(player.y) * W + Math.round(player.x), got = dots.get(k);
+  if (got && Math.abs(player.x - Math.round(player.x)) + Math.abs(player.y - Math.round(player.y)) < 0.35) {
+    dots.delete(k);
+    if (got === 'o') { score += 50; fright = Math.max(3, 7 - level * 0.5); chasers.forEach(c => { if (!c.eaten && !c.wait) c.dir = {x: -c.dir.x, y: -c.dir.y}; }); }
+    else score += 10;
+    if (!dots.size) { level++; state = 'win'; timer = 2.2; show('Tous les dossiers sont traités ! 🎉', 'Niveau ' + level + ' : ça accélère…'); return; }
+  }
+  for (const c of chasers) {
+    if (c.wait > 0) { c.wait -= dt; continue; }
+    if (c.eaten) { c.eaten = false; }
+    step(c, dt, true);
+    if (Math.abs(c.x - player.x) + Math.abs(c.y - player.y) < 0.7) {
+      if (fright > 0) {
+        score += 200; c.x = HOUSE[1].x; c.y = HOUSE[1].y; c.dir = {x: 0, y: -1}; c.wait = 2.5; c.eaten = true;
+        flash(c.name.charAt(0).toUpperCase() + c.name.slice(1) + ' est classé ! +200');
+      } else {
+        lives--;
+        if (lives <= 0) { state = 'over'; saveBest(score); show('Rattrapé par ' + c.name + ' !', 'Score : ' + score + ' · Record : ' + best(), 'Rejouer'); }
+        else { state = 'dead'; timer = 1.6; show('Rattrapé par ' + c.name + ' !', 'Encore ' + lives + (lives > 1 ? ' vies' : ' vie') + '. On reprend…'); }
+        return;
+      }
+    }
+  }
+}
+function tick(now){
+  const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  if ((state === 'dead' || state === 'win') && (timer -= dt) <= 0) {
+    resetLevel(state === 'win'); state = 'play'; hide();
+  }
+  update(dt); draw(); hud();
+  raf = requestAnimationFrame(tick);
+}
+
+/* --- Dessin --- */
+function draw(){
+  const t = tile, now = performance.now() / 1000;
+  ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W * t, H * t);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const c = MAP[y][x];
+    if (c === '#') { ctx.fillStyle = C.wall; round(x * t + 1, y * t + 1, t - 2, t - 2, t * 0.25); }
+    if (c === 'G') { ctx.fillStyle = C.cream; ctx.fillRect(x * t, y * t, t, t); }
+  }
+  for (const [k, v] of dots) {
+    const x = (k % W) * t + t / 2, y = Math.floor(k / W) * t + t / 2;
+    if (v === 'o') { ctx.font = (t * (0.72 + Math.sin(now * 5) * 0.06)) + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('☕', x, y + 1); }
+    else { const w = t * 0.34, h = t * 0.24; ctx.fillStyle = C.red; ctx.fillRect(x - w / 2, y - h / 2, w, h); ctx.fillRect(x - w / 2, y - h / 2 - t * 0.06, w * 0.45, t * 0.07); }
+  }
+  for (const c of chasers) {
+    if (c.wait > 0 && c.eaten) continue;
+    const x = c.x * t + t / 2, y = c.y * t + t / 2, scared = fright > 0, blink = scared && fright < 1.5 && Math.floor(now * 6) % 2;
+    ctx.fillStyle = scared ? (blink ? C.paper : '#cfe6d8') : '#ffffff';
+    ctx.beginPath(); ctx.arc(x, y, t * 0.46, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = scared ? C.wall : C.ink; ctx.stroke();
+    ctx.globalAlpha = scared ? 0.55 : 1;
+    ctx.font = (t * 0.62) + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(c.icon, x, y + 1);
+    ctx.globalAlpha = 1;
+  }
+  const px = player.x * t + t / 2, py = player.y * t + t / 2, pw = t * 1.35, ph = pw * 0.75;
+  ctx.save(); ctx.translate(px, py + Math.sin(now * 14) * (player.dir.x || player.dir.y ? 1.2 : 0));
+  if (player.dir.x > 0 || (!player.dir.x && player.face > 0)) ctx.scale(-1, 1);
+  if (player.dir.x) player.face = player.dir.x;
+  if (img.complete && img.naturalWidth) ctx.drawImage(img, -pw / 2, -ph / 2, pw, ph);
+  else { ctx.fillStyle = '#8a5a2b'; ctx.beginPath(); ctx.arc(0, 0, t * 0.4, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+function round(x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); }
+
+/* --- Interface --- */
+function hud(){ hudEl.textContent = 'Score ' + score + ' · Niveau ' + level + ' · ' + '❤️'.repeat(Math.max(0, lives)) + ' · Record ' + Math.max(best(), score); }
+function show(title, text, btn){
+  msgEl.hidden = false;
+  msgEl.innerHTML = '<h3></h3><p></p>' + (btn ? '<button type="button" class="gm-btn"></button>' : '');
+  msgEl.querySelector('h3').textContent = title; msgEl.querySelector('p').textContent = text;
+  if (btn) { const b = msgEl.querySelector('button'); b.textContent = btn; b.onclick = start; b.focus(); }
+}
+function hide(){ msgEl.hidden = true; }
+let flashT;
+function flash(t){ const f = root.querySelector('.gm-flash'); f.textContent = t; f.hidden = false; clearTimeout(flashT); flashT = setTimeout(() => f.hidden = true, 1200); }
+function start(){ level = 1; score = 0; lives = 3; resetLevel(true); state = 'play'; hide(); canvas.focus(); }
+function intro(){
+  state = 'intro';
+  msgEl.hidden = false;
+  msgEl.innerHTML = '<h3>Dossier Express</h3><p>Aidez l’ornithorynque à traiter tous les dossiers 📁 sans vous faire rattraper par <b>le Délai ⏰</b>, <b>la Paperasse 📚</b> et <b>le Doublon 🔁</b>.</p><p>Une <b>pause café ☕</b> vous permet de les classer quelques secondes !</p><p class="gm-keys">Flèches ou ZQSD · glisser le doigt sur mobile · Espace : pause</p><button type="button" class="gm-btn">Jouer</button>';
+  const b = msgEl.querySelector('button'); b.onclick = start; b.focus();
+}
+function fit(){
+  const top = root.querySelector('.gm-top'), pad = root.querySelector('.gm-pad');
+  const availW = Math.min(innerWidth - 48, 900), availH = innerHeight - 80 - top.offsetHeight - (pad.offsetHeight || 0);
+  tile = Math.max(12, Math.floor(Math.min(availW / W, availH / H)));
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * tile * dpr; canvas.height = H * tile * dpr;
+  canvas.style.width = W * tile + 'px'; canvas.style.height = H * tile + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function setDir(x, y){
+  want = {x, y};
+  if (state === 'play' && player && x === -player.dir.x && y === -player.dir.y && (x || y)) player.dir = {x, y};
+}
+function onKey(e){
+  if (!root || root.hidden) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const map = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], z: [0, -1], w: [0, -1], s: [0, 1], q: [-1, 0], a: [-1, 0], d: [1, 0]};
+  if (map[k]) { e.preventDefault(); e.stopPropagation(); setDir(...map[k]); return; }
+  if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); closeGame(); return; }
+  if (k === ' ' || k === 'p') {
+    e.preventDefault(); e.stopPropagation();
+    if (state === 'play') { state = 'pause'; show('Pause café', 'Appuyez sur Espace pour reprendre.'); }
+    else if (state === 'pause') { state = 'play'; hide(); }
+  }
+}
+function build(){
+  img = new Image(); img.src = 'ornithorynque.webp';
+  root = document.createElement('div'); root.className = 'gm'; root.hidden = true;
+  root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Jeu secret Dossier Express');
+  root.innerHTML = '<div class="gm-box"><div class="gm-top"><span class="gm-title">Dossier Express</span><span class="gm-hud" aria-live="off"></span><button type="button" class="gm-close" aria-label="Fermer le jeu">×</button></div>'
+    + '<div class="gm-stage"><canvas tabindex="0" aria-label="Labyrinthe du jeu"></canvas><div class="gm-msg"></div><div class="gm-flash" hidden></div></div>'
+    + '<div class="gm-pad" aria-hidden="true"><button type="button" data-d="0,-1">▲</button><button type="button" data-d="-1,0">◀</button><button type="button" data-d="0,1">▼</button><button type="button" data-d="1,0">▶</button></div></div>';
+  document.body.append(root);
+  canvas = root.querySelector('canvas'); ctx = canvas.getContext('2d'); msgEl = root.querySelector('.gm-msg'); hudEl = root.querySelector('.gm-hud');
+  root.querySelector('.gm-close').onclick = closeGame;
+  root.addEventListener('click', e => { if (e.target === root) closeGame(); });
+  root.querySelectorAll('.gm-pad button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); const [x, y] = b.dataset.d.split(',').map(Number); setDir(x, y); }));
+  let sx, sy;
+  canvas.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, {passive: true});
+  canvas.addEventListener('touchmove', e => {
+    if (sx == null) return; const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 18) { Math.abs(dx) > Math.abs(dy) ? setDir(Math.sign(dx), 0) : setDir(0, Math.sign(dy)); sx = t.clientX; sy = t.clientY; }
+    e.preventDefault();
+  }, {passive: false});
+  document.addEventListener('keydown', onKey, true);
+  addEventListener('resize', () => { if (!root.hidden) fit(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') { state = 'pause'; show('Pause café', 'Appuyez sur Espace pour reprendre.'); } });
+}
+function openGame(){
+  if (!root) build();
+  if (!root.hidden) return;
+  if (typeof close === 'function' && !modal.hidden) close();
+  root.hidden = false; document.body.style.overflow = 'hidden';
+  fit(); resetLevel(true); level = 1; score = 0; lives = 3; intro();
+  last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+}
+function closeGame(){
+  if (!root || root.hidden) return;
+  if (state === 'play' || state === 'pause') saveBest(score);
+  root.hidden = true; document.body.style.overflow = ''; cancelAnimationFrame(raf); state = 'intro';
+}
+
+/* --- Déclencheurs secrets --- */
+let buf = '';
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (root && !root.hidden) return;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+  buf = (buf + e.key.toUpperCase()).slice(-5);
+  if (buf === 'JOUER') { buf = ''; openGame(); }
+});
+const meta = [...document.querySelectorAll('.foot-meta div')].find(d => d.textContent.trim() === 'Édition 2026');
+if (meta) {
+  let n = 0, tm; meta.style.cursor = 'pointer'; meta.title = '…';
+  meta.addEventListener('click', () => { n++; clearTimeout(tm); tm = setTimeout(() => n = 0, 1200); if (n >= 3) { n = 0; openGame(); } });
+}
+window.__jeu = {open: openGame, close: closeGame};
 })();
 </script>
 </body></html>
