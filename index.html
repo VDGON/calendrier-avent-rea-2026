@@ -422,15 +422,8 @@ h1 .ln:first-child{text-align:right}
 
 /* Indices semés dans la page */
 .clue{font:italic 500 13px/1.4 'Inter Tight',sans-serif;color:var(--red-d);opacity:.8}
-.clue-bauble{order:-1;align-self:flex-end;margin:0 8px 26px 0;white-space:nowrap;rotate:-8deg;pointer-events:none}
-.clue-cal{margin:22px 0 0;text-align:center}
 .card .clue{margin:14px 0 0;font-size:13px}
-.doors>span:first-child{position:relative;cursor:pointer}
-.doors>span:first-child::after{content:'?';position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(18px,2.4vw,30px) Anton,sans-serif;color:var(--ink);opacity:.12;transition:opacity .2s}
-.doors>span:first-child:hover::after{opacity:.35}
-.foot-clues{position:relative;max-width:1360px;margin:28px auto 0;padding:0 24px;display:flex;flex-wrap:wrap;gap:8px 10px;font:italic 500 13px/1.4 'Inter Tight',sans-serif}
-.foot-clues span{padding:5px 12px;border:1.5px dashed #FBF4EA80;border-radius:999px;opacity:.85}
-@media (max-width:720px){.clue-bauble{font-size:12px}.foot-clues{padding:0 16px;font-size:12px}}
+.hint{cursor:pointer;transition:opacity .5s,translate .5s}.hint.out{opacity:0;translate:0 8px}.hint b{color:var(--red-d)}
 </style></head><body>
 <!-- Psst… les curieux trouveront un message dans la console (F12). -->
 <div class="page">
@@ -463,7 +456,6 @@ h1 .ln:first-child{text-align:right}
     </div>
     <div class="bauble">
       <svg aria-hidden="true" width="150" height="190" viewBox="0 0 150 190" fill="none" stroke="#141414" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M75 4v26"/><rect x="58" y="30" width="34" height="20" rx="4" fill="#1E4A38"/><circle cx="75" cy="112" r="60" fill="#E5401B"/><path d="M22 96c18 10 38-10 53 0s36 12 53-2" stroke="#FBF4EA" stroke-width="7"/><path d="M20 128c20 8 36-8 55 2s36 8 55-2" stroke="#FBF4EA" stroke-width="7"/><path d="M44 74c6-8 14-12 22-14" stroke="#FBF4EA" stroke-width="5"/></svg>
-      <span class="clue clue-bauble" aria-hidden="true">elle est chatouilleuse…</span>
     </div>
   </div>
   <div class="cards">
@@ -485,7 +477,6 @@ h1 .ln:first-child{text-align:right}
   <div class="progress" id="progress" aria-live="polite" hidden><span class="mascot-wrap"><img class="mascot" id="mascot" src="tenue-1.webp" alt="Mascotte : ornithorynque" width="72" height="72"><span class="mascot-say" id="mascotSay" role="status" hidden></span></span><div class="bar" aria-hidden="true"><span></span></div><div class="ptxt"></div></div>
   <div class="weekdays" aria-hidden="true"><span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span><span>SAM</span><span>DIM</span></div>
   <div class="doors" id="doors"></div>
-  <p class="clue clue-cal">Les cases connaissent la ola : écrivez-leur le nom de la fête. Et à 23 sur 23, quelqu’un viendra vous féliciter.</p>
   <p class="note" id="note" hidden><strong>Version de démonstration :</strong> toutes les fenêtres sont accessibles en mode démo. Le curseur simule la date du jour (case mise en évidence). La grille correspond aux vrais jours de décembre 2026.</p>
 </section>
 
@@ -510,7 +501,6 @@ h1 .ln:first-child{text-align:right}
     <p class="foot-big" data-reveal>Une surprise par jour,<br>jusqu’au 23 décembre.</p>
     <div class="foot-meta"><div class="k">Calendrier de l’Avent</div><div>Les surprises d’ANDIAMO</div><div>Édition 2026</div></div>
   </div>
-  <div class="foot-clues" aria-label="Indices pour les curieux"><span>↑ ↑ ↓ ↓ ← → ← → B A</span><span>Le clavier connaît notre assurance (3 lettres) et notre cri de ralliement</span><span>Deux jeux dorment ici : tapez JOUER ou SNAKE, ou touchez 3 fois « Édition 2026 »</span><span>Revenez le 6 décembre, à midi ou le vendredi après-midi</span><span>Les curieux ouvrent la console (F12)</span><span>Survolez les lettres géantes ↓</span></div>
   <div class="foot-giant" aria-hidden="true" data-reveal>ANDIAMO 26</div>
 </footer>
 </div>
@@ -835,34 +825,76 @@ function updHunt(){
   hunt.setAttribute('aria-label', 'Ornithorynques trouvés : ' + found.size + ' sur ' + TOTAL + '. Afficher un indice');
 }
 updHunt();
-/* Indices sur les autres secrets du site */
-const OTHER = [
-  'La boule de Noël est chatouilleuse… surtout au 5e clic.',
-  'L’astérisque du logo rêve de devenir flocon.',
-  'L’autocollant « fait main » a plus d’une chose à dire.',
-  'Insistez 5 fois sur une case fermée : la persévérance est récompensée.',
-  'Survolez le grand « ANDIAMO 26 » tout en bas : les lettres ont des fourmis dans les jambes.',
-  'Les gamers des années 90 connaissent un code secret : ↑ ↑ ↓ ↓ ← → ← → B A.',
-  'Tapez au clavier les trois lettres de notre assurance préférée.',
-  'Un mot italien cher aux experts déclenche quelque chose. Tapez-le !',
-  'Écrivez le nom de la fête au clavier : les cases font la ola.',
-  'Ouvrez les 23 cases : quelqu’un viendra vous féliciter.',
-  'Les curieux du code peuvent ouvrir la console du navigateur (F12).',
-  'Revenez à l’heure du repas, ou le vendredi après-midi…',
-  'Le 6 décembre, il pourrait pleuvoir des mandarines.',
-  'Deux jeux se cachent sur ce site : tapez « JOUER » ou « SNAKE » au clavier, ou touchez 3 fois « Édition 2026 » tout en bas.'
-];
-let hintEl, turn = 0;
+/* Indices sur les autres secrets du site
+   'k' : seulement avec un clavier et une souris, 't' : seulement sur écran tactile */
+const TOUCH = matchMedia('(hover: none), (pointer: coarse)').matches;
+const TIPS = [
+  ['La boule de Noël est chatouilleuse… surtout au 5e clic.'],
+  ['L’astérisque du logo rêve de devenir flocon.'],
+  ['L’autocollant « fait main » a plus d’une chose à dire.', 'k'],
+  ['Insistez 5 fois sur une case fermée : la persévérance est récompensée.'],
+  ['Survolez le grand « ANDIAMO 26 » tout en bas : les lettres ont des fourmis dans les jambes.', 'k'],
+  ['Les gamers des années 90 connaissent un code secret : ↑ ↑ ↓ ↓ ← → ← → B A.', 'k'],
+  ['Tapez au clavier les trois lettres de notre assurance préférée.', 'k'],
+  ['Un mot italien cher aux experts déclenche quelque chose. Tapez-le !', 'k'],
+  ['Écrivez le nom de la fête au clavier : les cases font la ola.', 'k'],
+  ['Ouvrez les 23 cases : quelqu’un viendra vous féliciter.'],
+  ['Les curieux du code peuvent ouvrir la console du navigateur (F12).', 'k'],
+  ['Revenez à l’heure du repas, ou le vendredi après-midi…'],
+  ['Le 6 décembre, il pourrait pleuvoir des mandarines.'],
+  ['Il existe une case 0. Cherchez la case vide du calendrier.'],
+  ['Deux jeux se cachent sur ce site : tapez « JOUER » ou « SNAKE » au clavier.', 'k'],
+  ['Un jeu se cache tout en bas : touchez 3 fois « Édition 2026 ».', 't']
+].filter(t => !t[1] || (t[1] === 't') === TOUCH).map(t => t[0]);
+const OTHER = TIPS;
+let hintEl, hintT, turn = 0;
+function showHint(msg){
+  clearTimeout(hintT);
+  if (hintEl) hintEl.remove();
+  const h = hintEl = document.createElement('div'); h.className = 'hint'; h.setAttribute('role', 'status');
+  h.innerHTML = msg;
+  h.title = 'Fermer'; h.onclick = () => h.remove();
+  document.body.append(h);
+  hintT = setTimeout(() => { h.classList.add('out'); setTimeout(() => h.remove(), 600); }, 7000);
+}
+const esc = s => s.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'})[c]);
 hunt.onclick = () => {
   const left = Object.keys(SPOTS).filter(k => !found.has(k));
   const pick = a => a[Math.floor(Math.random() * a.length)];
   turn++;
-  const msg = left.length && turn % 2 === 1 ? '🦆 Ornithorynque : ' + SPOTS[pick(left)] : '✨ Autre secret : ' + pick(OTHER);
-  if (hintEl) hintEl.remove();
-  hintEl = document.createElement('div'); hintEl.className = 'hint'; hintEl.setAttribute('role', 'status');
-  hintEl.textContent = msg;
-  document.body.append(hintEl); const h = hintEl; setTimeout(() => h.remove(), 6000);
+  showHint(left.length && turn % 2 === 1 ? '<b>🦆 Ornithorynque :</b> ' + esc(SPOTS[pick(left)]) : '<b>✨ Autre secret :</b> ' + esc(pick(OTHER)));
 };
+
+/* Petites pop-up d'indices, de temps en temps (4 au maximum par visite) */
+(function(){
+  const SEEN = 'rea-avent-2026-astuces';
+  let seen; try { seen = JSON.parse(localStorage.getItem(SEEN) || '[]'); } catch (e) { seen = []; }
+  let shown = 0;
+  function next(){
+    const pool = TIPS.map((t, i) => i).filter(i => !seen.includes(i));
+    if (!pool.length) { seen = []; return next(); }
+    const i = pool[Math.floor(Math.random() * pool.length)];
+    seen.push(i); try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch (e) {}
+    return TIPS[i];
+  }
+  function busy(){
+    return document.hidden || !modal.hidden || document.querySelector('.gm:not([hidden]), .toast, .hint')
+      || document.querySelector('.top.open') || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName));
+  }
+  function tick(){
+    if (shown >= 4) return;
+    if (busy()) { setTimeout(tick, 10000); return; }
+    shown++;
+    const left = TOTAL - found.size;
+    const msg = shown === 1 && left > 0
+      ? '<b>Psst…</b> ' + left + ' ornithorynque' + (left > 1 ? 's se cachent' : ' se cache') + ' encore sur cette page. Le compteur en bas à gauche donne des indices.'
+      : '<b>Psst…</b> ' + esc(next());
+    showHint(msg);
+    setTimeout(tick, 60000 + Math.random() * 40000);
+  }
+  setTimeout(tick, 20000);
+  window.__astuce = () => { shown = Math.min(shown, 3); tick(); };
+})();
 function diploma(){
   confetti();
   card('🎓', TOTAL + '/' + TOTAL + ' · Chasse terminée', 'Diplôme d’Expert·e certifié·e en ornithorynques',
