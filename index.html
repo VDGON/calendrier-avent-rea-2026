@@ -736,7 +736,16 @@ else {
 (function(){
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = s => document.querySelector(s);
-const PLATY = '<img src="ornithorynque.webp" alt="" draggable="false" width="480" height="360">';
+/* Ornithorynques aléatoires : l'original et ses 10 tenues, tirés au hasard à chaque apparition */
+const PLATYS = ['ornithorynque.webp'].concat(Array.from({length: 10}, (_, i) => 'tenue-' + (i + 1) + '.webp'));
+let platyBag = [];
+function randomPlaty(){
+  /* Sac mélangé : pas de doublon tant que les 11 variantes n'ont pas toutes été tirées */
+  if (!platyBag.length) { const last = randomPlaty.last; platyBag = PLATYS.slice().sort(() => Math.random() - 0.5); if (platyBag[platyBag.length - 1] === last) platyBag.unshift(platyBag.pop()); }
+  return randomPlaty.last = platyBag.pop();
+}
+window.randomPlaty = randomPlaty;
+const PLATY = () => '<img src="' + randomPlaty() + '" alt="" draggable="false" width="240" height="180">';
 
 /* ---------- Effets réutilisables ---------- */
 function rain(n, make, dur){
@@ -760,7 +769,7 @@ const terms = () => rain(18, i => span('term', ['14quater','art. 16','code 531',
 function parade(crown){
   if (RM.matches) return;
   const p = document.createElement('div'); p.className = 'parade';
-  p.innerHTML = (crown ? '<span class="crown">👑</span>' : '') + PLATY;
+  p.innerHTML = (crown ? '<span class="crown">👑</span>' : '') + PLATY();
   document.body.append(p); setTimeout(() => p.remove(), 5200);
 }
 function slap(t){
@@ -806,7 +815,7 @@ hunt.title = 'Chasse aux ornithorynques : cliquez pour un indice';
 document.body.append(hunt);
 function updHunt(){
   hunt.hidden = false; /* visible dès l'arrivée, à 0/7 */
-  hunt.innerHTML = '<span class="platy-ico">' + PLATY + '</span>' + found.size + '/' + TOTAL + '<span class="hunt-q">Indice ?</span>';
+  hunt.innerHTML = '<span class="platy-ico">' + PLATY() + '</span>' + found.size + '/' + TOTAL + '<span class="hunt-q">Indice ?</span>';
   hunt.setAttribute('aria-label', 'Ornithorynques trouvés : ' + found.size + ' sur ' + TOTAL + '. Afficher un indice');
 }
 updHunt();
@@ -847,7 +856,7 @@ function diploma(){
 function platy(id, parent, first){
   if (found.has(id) || !parent) return null;
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'platy p-' + id; b.setAttribute('aria-label', 'Un ornithorynque caché !'); b.innerHTML = PLATY;
+  b.type = 'button'; b.className = 'platy p-' + id; b.setAttribute('aria-label', 'Un ornithorynque caché !'); b.innerHTML = PLATY();
   b.onclick = e => {
     e.stopPropagation();
     if (found.has(id)) return;
@@ -1284,7 +1293,7 @@ function show(title, text, btn){
 function hide(){ msgEl.hidden = true; }
 let flashT;
 function flash(t){ const f = root.querySelector('.gm-flash'); f.textContent = t; f.hidden = false; clearTimeout(flashT); flashT = setTimeout(() => f.hidden = true, 1200); }
-function start(){ level = 1; score = 0; lives = 3; resetLevel(true); state = 'play'; hide(); canvas.focus(); }
+function start(){ if (window.randomPlaty) img.src = randomPlaty(); level = 1; score = 0; lives = 3; resetLevel(true); state = 'play'; hide(); canvas.focus(); }
 function intro(){
   state = 'intro';
   msgEl.hidden = false;
@@ -1318,7 +1327,7 @@ function onKey(e){
   }
 }
 function build(){
-  img = new Image(); img.src = 'ornithorynque.webp';
+  img = new Image(); img.src = window.randomPlaty ? randomPlaty() : 'ornithorynque.webp';
   root = document.createElement('div'); root.className = 'gm'; root.hidden = true;
   root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Jeu secret Dossier Express');
   root.innerHTML = '<div class="gm-box"><div class="gm-top"><span class="gm-title">Dossier Express</span><span class="gm-hud" aria-live="off"></span><button type="button" class="gm-close" aria-label="Fermer le jeu">×</button></div>'
@@ -1485,7 +1494,7 @@ function show(title, text, btn){
 function hide(){ msgEl.hidden = true; }
 let flashT;
 function flash(t){ const f = root.querySelector('.gm-flash'); f.textContent = t; f.hidden = false; clearTimeout(flashT); flashT = setTimeout(() => f.hidden = true, 1600); }
-function start(){ reset(); state = 'play'; hide(); canvas.focus(); }
+function start(){ if (window.randomPlaty) img.src = randomPlaty(); reset(); state = 'play'; hide(); canvas.focus(); }
 function intro(){
   state = 'intro'; reset();
   msgEl.hidden = false;
@@ -1524,7 +1533,7 @@ function onKey(e){
   e.stopPropagation();
 }
 function build(){
-  img = new Image(); img.src = 'ornithorynque.webp';
+  img = new Image(); img.src = window.randomPlaty ? randomPlaty() : 'ornithorynque.webp';
   root = document.createElement('div'); root.className = 'gm'; root.hidden = true;
   root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Jeu secret La Pile');
   root.innerHTML = '<div class="gm-box"><div class="gm-top"><span class="gm-title">La Pile</span><span class="gm-hud" aria-live="off"></span><button type="button" class="gm-close" aria-label="Fermer le jeu">×</button></div>'
