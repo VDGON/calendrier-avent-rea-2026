@@ -108,6 +108,13 @@ h2.big{margin:0;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(40p
 .progress .bar{flex:0 1 260px;height:12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--ink);overflow:hidden}
 .progress .bar span{display:block;height:100%;width:0;background:var(--red);border-radius:999px;transition:width .7s cubic-bezier(.3,1.4,.5,1)}
 .progress.done .bar span{background:var(--green)}
+.mascot-wrap{position:relative;flex:none}
+.mascot{display:block;width:72px;height:72px;object-fit:contain;margin:-14px 0 -10px}
+.mascot.new{animation:mascotNew .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes mascotNew{0%{scale:.6;rotate:-12deg}60%{scale:1.25;rotate:6deg}100%{scale:1;rotate:0deg}}
+.mascot-say{position:absolute;left:52px;bottom:calc(100% - 4px);white-space:nowrap;background:var(--ink);color:var(--paper);font:600 12px 'Inter Tight',sans-serif;padding:7px 11px;border-radius:999px;rotate:-3deg;z-index:3}
+.mascot-say[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.mascot.new{animation:none}}
 @media(prefers-reduced-motion:reduce){.progress .bar span{transition:none}}
 @media(max-width:640px){.progress{flex-wrap:wrap;gap:8px;margin:-8px 0 18px;font-size:13px}.progress .bar{flex-basis:100%}}
 .note{margin:32px 0 0;font-size:13px;line-height:1.55;max-width:760px}
@@ -461,7 +468,7 @@ h1 .ln:first-child{text-align:right}
 
 <section class="cal" id="calendrier">
   <div class="cal-head"><div class="k">Le calendrier · décembre 2026</div><h2 class="big" data-lines><span class="ln"><span>23 cases à ouvrir</span></span></h2></div>
-  <div class="progress" id="progress" aria-live="polite" hidden><div class="bar" aria-hidden="true"><span></span></div><div class="ptxt"></div></div>
+  <div class="progress" id="progress" aria-live="polite" hidden><span class="mascot-wrap"><img class="mascot" id="mascot" src="tenue-1.webp" alt="Mascotte : ornithorynque" width="72" height="72"><span class="mascot-say" id="mascotSay" role="status" hidden></span></span><div class="bar" aria-hidden="true"><span></span></div><div class="ptxt"></div></div>
   <div class="weekdays" aria-hidden="true"><span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span><span>SAM</span><span>DIM</span></div>
   <div class="doors" id="doors"></div>
   <p class="note" id="note" hidden><strong>Version de démonstration :</strong> toutes les fenêtres sont accessibles en mode démo. Le curseur simule la date du jour (case mise en évidence). La grille correspond aux vrais jours de décembre 2026.</p>
@@ -608,6 +615,33 @@ function wall(){
   }else w.hidden=true;
 }
 /* ===== Progression : cases ouvertes sur cases disponibles ===== */
+/* Mascotte : l'ornithorynque s'habille au fil des cases ouvertes (images tenue-1 à tenue-10) */
+const TENUES = [
+  [0, 'Ornithorynque au naturel'], [2, 'Une écharpe rouge !'], [4, 'Un bonnet tout chaud !'], [6, 'Il neige !'],
+  [8, 'Une écharpe rayée !'], [10, 'L’écharpe de Noël !'], [13, 'Un sucre d’orge !'], [16, 'Le bonnet du Père Noël !'],
+  [19, 'Un cadeau !'], [23, 'La tenue complète, avec la clochette !']
+];
+const TENUE_KEY = 'rea-avent-2026-tenue';
+function tenueFor(n){ let t = 1; TENUES.forEach(([min], i) => { if (n >= min) t = i + 1; }); return t; }
+function mascot(n){
+  const img = document.getElementById('mascot'); if (!img) return;
+  const t = tenueFor(n), next = TENUES[t];
+  if (img.dataset.t != t) {
+    img.src = 'tenue-' + t + '.webp'; img.dataset.t = t;
+    img.alt = 'Mascotte : ' + TENUES[t - 1][1].replace(/ !$/, '');
+  }
+  img.title = TENUES[t - 1][1] + (next ? ' Prochaine tenue à ' + next[0] + ' cases ouvertes.' : '');
+  if (demo) return;
+  let prev; try { prev = +localStorage.getItem(TENUE_KEY) || 0; } catch (e) { prev = 0; }
+  if (t > prev) {
+    try { localStorage.setItem(TENUE_KEY, t); } catch (e) {}
+    if (prev > 0) {
+      img.classList.remove('new'); void img.offsetWidth; img.classList.add('new');
+      const say = document.getElementById('mascotSay');
+      if (say) { say.textContent = 'Nouvelle tenue : ' + TENUES[t - 1][1].charAt(0).toLowerCase() + TENUES[t - 1][1].slice(1); say.hidden = false; clearTimeout(mascot.tm); mascot.tm = setTimeout(() => say.hidden = true, 3500); }
+    }
+  }
+}
 function progress(){
   const el=document.getElementById('progress');if(!el)return;
   const avail=[];for(let k=1;k<=23;k++)if(allowed(k))avail.push(k);
@@ -621,6 +655,7 @@ function progress(){
     n===23?'Les 23 cases ouvertes, bravo ! 🎉':
     n===a?'À jour ! '+n+' case'+s(n)+' sur '+a+' ouverte'+s(n)+' 🎉':
     'Vous avez ouvert '+n+' case'+s(n)+' sur '+a+' disponible'+s(a);
+  mascot(o.size);
 }
 function render(){doors.innerHTML='<span aria-hidden="true"></span>';for(let k=1;k<=23;k++){const b=document.createElement('button');const isSun=k%7===6,isSat=k%7===5,ok=allowed(k),isToday=k===today(),o=opened();b.className=(isSun?'sunday ':isSat?'saturday ':'')+(!ok?'locked ':'')+(isToday?'today ':'')+(o.has(k)?'opened':'');b.setAttribute('aria-label','Jour '+k+(isToday?', aujourd’hui':'')+(isSun?', anecdote du dimanche':'')+(ok?', accessible':', verrouillé')+(o.has(k)?', déjà ouverte':''));b.id='case-'+k;b.dataset.wd=['LUN','MAR','MER','JEU','VEN','SAM','DIM'][k%7];b.style.setProperty('--i',k);b.classList.add('door',o.has(k)?'v-open':V[(k*3)%7]);b.innerHTML=(isToday?'<span class="tag">Aujourd’hui</span>':isSat?'<span class="tag">Blague</span>':isSun?'<span class="tag">Ornitho</span>':'')+(o.has(k)?'<span class="dlabel">'+k+' déc.</span><span class="dkind">'+kind(k)+'</span>':'<span class="num">'+k+'</span>'+(!ok?'<span class="icons">'+LOCK+'</span>':''));b.onclick=()=>{if(!ok)return show(k,true);o.add(k);if(!demo)save();show(k,false);render()};doors.appendChild(b)}doors.insertAdjacentHTML('beforeend',xmasHTML());bindXmas();countdown();progress();document.getElementById('status').textContent=demo?'Toutes les fenêtres sont ouvertes en démo':'Ouverture selon la date réelle';document.getElementById('label').textContent=day===0?'Avant décembre':day+' décembre';document.getElementById('sim').hidden=!demo;document.getElementById('note').hidden=!demo}function show(k,locked){let e=entries[k]||['Surprise à venir','Cette fenêtre attend encore sa communication professionnelle.',''];if(locked)e=['Encore un peu de patience !','Cette fenêtre sera disponible à partir du '+openDay(k)+' décembre.',''];modal.hidden=false;modal.innerHTML='<article class="card" role="dialog" aria-modal="true"><button class="close" aria-label="Fermer">×</button><div class="gift">'+(locked?'🔒':'🎁')+'</div><div class="eyebrow">Jour '+k+(k%7===6?' · Dimanche':k%7===5?' · Samedi':' · La minute REA')+'</div><h2></h2><p></p><div class="source"></div></article>';modal.querySelector('h2').textContent=e[0];modal.querySelector('p').textContent=e[1];modal.querySelector('.source').textContent=e[2]?'Source : '+e[2]:'';modal.querySelector('.close').onclick=close;if(!locked)for(let i=0;i<12;i++){const s=document.createElement('span');s.className='spark';s.textContent=i%2?'✦':'✧';s.style.left=(25+Math.random()*50)+'%';s.style.top=(40+Math.random()*25)+'%';document.body.append(s);setTimeout(()=>s.remove(),950)}}function close(){modal.hidden=true;modal.innerHTML=''}modal.onclick=e=>{if(e.target===modal)close()};document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});function askPassword(){modal.hidden=false;modal.innerHTML='<article class="card" role="dialog" aria-modal="true"><button class="close" aria-label="Fermer">×</button><div class="gift">🔒</div><div class="eyebrow">Accès réservé</div><h2>Mode démonstration</h2><form><p><label for="pw">Mot de passe :</label><br><input type="password" id="pw" autocomplete="off"></p><p class="err"></p><button type="submit">Déverrouiller</button></form></article>';modal.querySelector('.close').onclick=close;const pw=modal.querySelector('#pw');pw.focus();modal.querySelector('form').onsubmit=async ev=>{ev.preventDefault();if(await sha256(pw.value)===PASS_HASH){unlocked=true;document.getElementById('demo').textContent='Mode démo';close();enableDemo()}else{modal.querySelector('.err').textContent='Mot de passe incorrect.';pw.select()}}}document.getElementById('demo').onclick=()=>{unlocked?enableDemo():askPassword()};function enableDemo(){demo=true;document.getElementById('demo').classList.add('active');document.getElementById('real').classList.remove('active');slider.disabled=false;render()};document.getElementById('real').onclick=()=>{demo=false;document.getElementById('real').classList.add('active');document.getElementById('demo').classList.remove('active');slider.disabled=true;render()};slider.oninput=()=>{day=+slider.value;render()};render();
 
