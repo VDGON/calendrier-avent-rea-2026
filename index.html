@@ -435,18 +435,31 @@ h1 .ln:first-child{text-align:right}
 }
 @media(min-width:641px) and (max-width:900px){.xmas .k{display:none}.xmas .go{font-size:11px;padding:7px 10px;gap:5px}}
 @media(max-width:640px){.xmas .xplaty{height:100%;bottom:-6%;right:2%}}
+
+/* Mode démo discret dans le pied de page, date à gauche de l'en-tête */
+.when-l{order:1;font-size:12px;font-weight:600;line-height:1.3}
+.foot-modes{margin-top:14px;gap:6px}
+.foot-modes .pill{height:30px;padding:0 12px;font-size:12px;background:transparent;color:var(--paper);box-shadow:inset 0 0 0 1.5px #FBF4EA66;opacity:.75}
+.foot-modes .pill.active{background:#FBF4EA26;opacity:1}
+.foot-modes .pill::before{background:var(--ink)}
+.foot-modes .pill:hover{opacity:1}
+@media(max-width:640px){.when-l{display:none}.menu-btn{display:none!important}.top.open .nav{display:none}}
+/* Bandeau du compte à rebours plus compact */
+.status{flex:0 1 760px;padding:20px 28px;border-radius:24px}
+.status-big{font-size:clamp(40px,5vw,72px)}
+/* Titre du mur des vœux moins massif */
+.wall-title{font-size:clamp(32px,4.4vw,62px);max-width:20ch}
+@media(max-width:640px){.wall-title{font-size:10vw}}
+/* Délai des vœux lisible */
+.wall-when{font-size:15px;color:var(--paper);opacity:.92}
 </style></head><body>
 <!-- Psst… les curieux trouveront un message dans la console (F12). -->
 <div class="page">
 <header class="top" id="top">
   <div class="logo"><span>ANDIAMO</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E4A38" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/></svg><span>26</span></div>
   <div class="nav" id="nav">
-  <div class="modes" role="group" aria-label="Mode d'ouverture">
-    <button id="real" class="pill active">Mode réel</button>
-    <button id="demo" class="pill">Mode démo <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
-  </div>
+  <div class="when when-l">1 → 23 décembre<br>Une case par jour</div>
   <div class="top-right">
-    <div class="when">1 → 23 décembre<br>Une case par jour</div>
     <a class="cta" href="#calendrier">Voir le calendrier<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FBF4EA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </div>
   </div>
@@ -489,7 +502,7 @@ h1 .ln:first-child{text-align:right}
   <div class="wall-in" data-reveal>
     <svg class="wall-deco" aria-hidden="true" viewBox="0 0 400 200" preserveAspectRatio="none" fill="none"><path d="M-20 170C60 80 130 230 210 130S340 50 430 110" stroke="#E5401B" stroke-width="18" stroke-linecap="round" opacity=".85"/></svg>
     <div class="k">Le mur des vœux</div>
-    <h2 class="wall-title" id="wallTitle">Et vous, que souhaitez-vous à l’équipe&nbsp;?</h2>
+    <h2 class="wall-title" id="wallTitle">Et vous, que souhaitez&#8209;vous à l’équipe&nbsp;?</h2>
     <p class="wall-txt" id="wallTxt">Un mot, une phrase, un merci… Le prénom est facultatif. Les vœux sont publiés ici au fil de l’Avent, après une petite relecture.</p>
     <div class="wall-ex" id="wallExBox"><span class="wall-ex-k">Par exemple</span><span class="wall-ex-t" id="wallEx"></span></div>
     <div class="wall-cta">
@@ -504,7 +517,10 @@ h1 .ln:first-child{text-align:right}
   <svg aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#FBF4EA" stroke-width="3" opacity=".14"><path d="M-40 120c120-80 160 80 80 100s-60-140 60-120 120 160 220 100-40-160 60-140 140 140 260 80 0-180 120-120 120 160 240 100 40-140 160-120 140 120 260 60"/><path d="M-40 380c140-60 160 100 60 120s-40-160 80-120 100 180 220 100-60-160 60-140 160 140 260 60 0-160 140-100 100 140 240 80 60-140 180-100 120 120 200 40"/></svg>
   <div class="foot-row">
     <p class="foot-big" data-reveal>Une surprise par jour,<br>jusqu’au 23 décembre.</p>
-    <div class="foot-meta"><div class="k">Calendrier de l’Avent</div><div>Les surprises d’ANDIAMO</div><div>Édition 2026</div></div>
+    <div class="foot-meta"><div class="k">Calendrier de l’Avent</div><div>Les surprises d’ANDIAMO</div><div>Édition 2026</div><div class="modes foot-modes" role="group" aria-label="Mode d'ouverture">
+    <button id="real" class="pill active">Mode réel</button>
+    <button id="demo" class="pill">Mode démo <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+  </div></div>
   </div>
   <div class="foot-giant" aria-hidden="true" data-reveal>ANDIAMO 26</div>
 </footer>
