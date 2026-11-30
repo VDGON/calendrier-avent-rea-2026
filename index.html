@@ -424,6 +424,17 @@ h1 .ln:first-child{text-align:right}
 .clue{font:italic 500 13px/1.4 'Inter Tight',sans-serif;color:var(--red-d);opacity:.8}
 .card .clue{margin:14px 0 0;font-size:13px}
 .hint{cursor:pointer;transition:opacity .5s,translate .5s}.hint.out{opacity:0;translate:0 8px}.hint b{color:var(--red-d)}
+
+/* Case 24 : même hauteur que sa rangée, ornithorynque en tenue complète à droite */
+.xmas .xplaty{position:absolute;right:3%;bottom:-4%;height:108%;width:auto;max-width:42%;object-fit:contain;pointer-events:none;rotate:-4deg;transition:rotate .35s,translate .35s}
+.xmas.xlink:hover .xplaty{rotate:4deg;translate:0 -4px}
+@media(min-width:641px){
+.xmas{contain:size;padding:clamp(10px,1.8vw,28px) clamp(12px,2.4vw,36px)}
+.xmas .t{font-size:clamp(24px,4.3vw,66px)}
+.xmas .go{margin-top:clamp(6px,1.2vw,16px)}
+}
+@media(min-width:641px) and (max-width:900px){.xmas .k{display:none}.xmas .go{font-size:11px;padding:7px 10px;gap:5px}}
+@media(max-width:640px){.xmas .xplaty{height:100%;bottom:-6%;right:2%}}
 </style></head><body>
 <!-- Psst… les curieux trouveront un message dans la console (F12). -->
 <div class="page">
@@ -572,7 +583,7 @@ function xmasState(){
 }
 function xmasHTML(){
   const s=xmasState();
-  const deco='<svg viewBox="0 0 400 200" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M-20 160C60 60 120 220 200 120S330 40 420 90" stroke="#E5401B" stroke-width="22" stroke-linecap="round" opacity=".9"/></svg>';
+  const deco='<svg viewBox="0 0 400 200" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M150 235C200 150 250 215 295 140S355 20 430 45" stroke="#E5401B" stroke-width="22" stroke-linecap="round" opacity=".9"/></svg><img class="xplaty" src="tenue-10.webp" alt="" aria-hidden="true" width="240" height="240">';
   const head='<div class="k">Et le 24 ?</div><div class="t">Joyeux Noël</div>';
   if(s==='reveal')return'<button type="button" class="xmas xlink" id="xmas" style="--i:24">'+deco+head+'<span class="go">Découvrir les vœux de l’équipe '+ARROW+'</span></button>';
   if(s==='form')return'<a class="xmas xlink" id="xmas" style="--i:24" href="'+FORM+'" target="_blank" rel="noopener">'+deco+head+'<span class="go">Déposez votre vœu '+ARROW+'</span></a>';
