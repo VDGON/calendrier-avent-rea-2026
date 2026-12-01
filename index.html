@@ -586,7 +586,8 @@ const entries={
 const FORM='https://forms.cloud.microsoft/e/3C2XcFdXA5';
 /* Vœux relus et validés (import avec outils/importer-voeux.js) : ['Prénom ou vide', 'Vœu']. Visibles dès le 1er décembre. */
 const WISHES=/*VOEUX:DEBUT*/[
-["Moreno","Que tout le monde puisse avoir un magnifique rejoas de Noël"]
+["Moreno","Que tout le monde puisse avoir un magnifique rejoas de Noël"],
+["Rébecca","Je souhaite à toute l'équipe une fin d'année 2026 pleine de joie et de belles surprises"]
 ]/*VOEUX:FIN*/;
 const ARROW='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 /* Les vœux importés sont lisibles dès qu’ils sont publiés, pendant que le formulaire reste ouvert jusqu’au 22 */
@@ -632,12 +633,12 @@ function wall(){
   if(s==='form'){
     w.hidden=false;go.href=FORM;go.target='_blank';go.onclick=null;go.querySelector('b').textContent='Déposer mon vœu';
     const n=Math.ceil((new Date(2026,11,23)-new Date())/864e5);
-    when.textContent=demo?'Formulaire ouvert jusqu’au 22 décembre':n<=1?'Dernier jour pour déposer votre vœu !':'Encore '+n+' jours pour le déposer (jusqu’au 22 décembre)';
+    when.textContent=demo?'Formulaire ouvert jusqu’au 22 décembre':n<=1?'Dernier jour pour déposer votre vœ !':'Encore '+n+' jours pour le déposer (jusqu’au 22 décembre)';
   }else if(s==='reveal'){
     if(read)read.hidden=true;
     w.hidden=false;go.removeAttribute('target');go.href='#wishwall';go.onclick=e=>{e.preventDefault();showWishes()};go.querySelector('b').textContent='Découvrir les vœux';
-    document.getElementById('wallTitle').textContent='Les vœux de l’équipe sont arrivés !';
-    document.getElementById('wallTxt').textContent='Merci à toutes celles et ceux qui ont pris un moment pour écrire. Bonne lecture, et belles fêtes !';
+    document.getElementById('wallTitle').textContent='Les vœux de l’équipe sont arrivés !';
+    document.getElementById('wallTxt').textContent='Merci à toutes celles et ceux qui ont pris un moment pour écrire. Bonne lecture, et belles fêtes !';
     document.getElementById('wallExBox').hidden=true;when.textContent=WISHES.length+' vœu'+(WISHES.length>1?'x':'')+' à découvrir';
   }else w.hidden=true;
 }
@@ -1213,8 +1214,8 @@ setTimeout(() => {
     go.textContent = '✍️ Déposer le mien'; actions.append(go);
   }
   const first = !seenWishes().size;
-  wishModal(list, 'Le mur des vœux · ' + (first ? 'Bienvenue !' : 'Du nouveau !'),
-    n === 1 ? (first ? 'Un vœu pour l’équipe' : 'Un nouveau vœu pour l’équipe !') : (first ? n + ' vœux pour l’équipe' : n + ' nouveaux vœux pour l’équipe !'),
+  wishModal(list, 'Le mur des vœux · ' + (first ? 'Bienvenue !' : 'Du nouvea !'),
+    n === 1 ? (first ? 'Un vœu pour l’équipe' : 'Un nouveau vœu pour l’équipe !') : (first ? n + ' vœux pour l’équipe' : n + ' nouveaux vœux pour l’équipe !'),
     actions.children.length ? actions : null);
 }, 1400);
 })();
