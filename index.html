@@ -579,6 +579,10 @@ const entries={
 15:['La case des GER',
 'Vos GER sont toujours dispo pour des « vis ma vie » !\n\nMerci pour cette belle année de collaboration. Toute l’équipe des GER vous souhaite de très belles fêtes et une magnifique année 2027 ! 🎄',
 '','Les GER'],
+18:['Où est-ce ?',
+'41.303921, -81.901693',
+'','Énigme',
+{link:'https://www.google.com/maps?q=41.303921,-81.901693', label:'Voir sur la carte'}],
 19:['La blague du samedi',
 'Pourquoi les lutins aiment-ils les tableaux de suivi ? Parce que tout y est bien emballé ! 🎁',
 ''],
@@ -1188,6 +1192,14 @@ show = function(k, locked){
   const e = entries[k], q = e && e[4];
   if (!q) return;
   const c = modal.querySelector('.card'); if (!c) return;
+  /* Simple lien (ex. énigme « Où est-ce ? » avec un bouton vers la carte) */
+  if (q.link) {
+    const w = document.createElement('div'); w.className = 'q-fb';
+    const a = document.createElement('a'); a.className = 'q-go'; a.href = q.link; a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = (q.label || 'Ouvrir') + ' ' + ARR; w.append(a);
+    const p0 = c.querySelector('p'); p0 ? p0.after(w) : c.append(w);
+    return;
+  }
   const box = document.createElement('div'); box.className = 'quiz'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Réponses possibles');
   q.options.forEach((o, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'q-opt'; b.textContent = o;
