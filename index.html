@@ -629,7 +629,7 @@ function xmasState(){
 }
 function xmasHTML(){
   const s=xmasState();
-  const deco='<svg viewBox="0 0 400 200" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M150 235C200 150 250 215 295 140S355 20 430 45" stroke="#E5401B" stroke-width="22" stroke-linecap="round" opacity=".9"/></svg><img class="xplaty" src="tenue-10.webp" alt="" aria-hidden="true" width="240" height="240">';
+  const deco='<svg viewBox="0 0 400 200" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M150 235C200 150 250 215 295 140S355 20 430 45" stroke="#E5401B" stroke-width="22" stroke-linecap="round" opacity=".9"/></svg><img class="xplaty" src="'+(window.randomPlaty?randomPlaty():'tenue-10.webp')+'" alt="" aria-hidden="true" width="240" height="240">';
   const head='<div class="k">Et le 24 ?</div><div class="t">Joyeux Noël</div>';
   if(s==='reveal')return'<button type="button" class="xmas xlink" id="xmas" style="--i:24">'+deco+head+'<span class="go">Découvrir les vœux de l’équipe '+ARROW+'</span></button>';
   if(s==='form')return'<a class="xmas xlink" id="xmas" style="--i:24" href="'+FORM+'" target="_blank" rel="noopener">'+deco+head+'<span class="go">Déposez votre vœu '+ARROW+'</span></a>';
@@ -802,6 +802,7 @@ function randomPlaty(){
   return randomPlaty.last = platyBag.pop();
 }
 window.randomPlaty = randomPlaty;
+document.querySelectorAll('.xplaty').forEach(i => { i.src = randomPlaty(); });
 const PLATY = () => '<img src="' + randomPlaty() + '" alt="" draggable="false" width="240" height="180">';
 
 /* ---------- Effets réutilisables ---------- */
